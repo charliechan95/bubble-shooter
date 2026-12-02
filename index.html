@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cosmic Bubble Shooter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="p-2 sm:p-4">
+
+  <!-- Main Responsive Wrapper -->
+  <div class="w-full max-w-[460px] flex flex-col items-center gap-2.5">
+
+    <!-- Top Glowing Score HUD -->
+    <header class="w-full hud-glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Level & Difficulty Pill -->
+      <div class="flex flex-col items-start min-w-[78px]">
+        <span class="text-[10px] uppercase tracking-widest text-indigo-300 font-semibold">Level</span>
+        <div class="flex items-baseline gap-1.5">
+          <span id="hud-level" class="font-arcade text-xl sm:text-2xl font-bold text-white">1</span>
+          <span id="hud-difficulty" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">EASY</span>
+        </div>
+      </div>
+
+      <!-- Center Glowing Score Display -->
+      <div class="flex flex-col items-center flex-1">
+        <span class="text-[10px] uppercase tracking-[0.22em] text-sky-300/90 font-bold">Score</span>
+        <div id="hud-score" class="font-arcade text-2xl sm:text-3xl font-black tracking-wider score-glow">0</div>
+      </div>
+
+      <!-- Right Combo Multiplier Display -->
+      <div id="hud-combo-box" class="combo-badge flex flex-col items-end min-w-[86px] px-2.5 py-1 rounded-xl border border-slate-700/70 bg-slate-900/60">
+        <span class="text-[10px] uppercase tracking-widest text-amber-300/90 font-semibold">Combo</span>
+        <div class="flex items-baseline gap-0.5">
+          <span class="text-xs font-bold text-amber-400">x</span>
+          <span id="hud-combo" class="font-arcade text-xl sm:text-2xl font-extrabold text-slate-300">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub-HUD Strip: Ceiling Pressure & Best Score -->
+    <div class="w-full flex items-center justify-between px-2 text-xs text-slate-300">
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Ceiling Drop in:</span>
+        <div id="shots-indicator" class="flex items-center gap-1"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Best:</span>
+        <span id="hud-best" class="font-arcade font-bold text-amber-300">0</span>
+      </div>
+    </div>
+
+    <!-- Main Game Board Container -->
+    <main id="board-wrapper" class="game-frame w-full aspect-[3/4] max-h-[70vh]">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Modal Overlay (Level Clear / Game Over / Start Rules) -->
+      <div id="game-modal" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
+        <div id="modal-badge" class="text-xs font-arcade uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 mb-2">
+          Stage Complete
+        </div>
+        <h2 id="modal-title" class="font-arcade text-3xl sm:text-4xl font-black text-white mb-2 tracking-wide">
+          LEVEL CLEARED!
+        </h2>
+        <p id="modal-subtitle" class="text-sm text-slate-300 max-w-xs mb-5">
+          Awesome precision! All bubbles eliminated.
+        </p>
+
+        <!-- Stats Summary Card -->
+        <div class="w-full max-w-xs bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-3 text-left">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Total Score</div>
+            <div id="modal-score" class="font-arcade text-xl font-bold text-sky-400">0</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Max Combo</div>
+            <div id="modal-max-combo" class="font-arcade text-xl font-bold text-amber-400">x0</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Level Reached</div>
+            <div id="modal-level" class="font-arcade text-lg font-bold text-indigo-300">1</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Best Score</div>
+            <div id="modal-best" class="font-arcade text-lg font-bold text-emerald-400">0</div>
+          </div>
+        </div>
+
+        <button id="modal-action-btn" class="btn-arcade w-full max-w-xs py-3.5 px-6 rounded-xl font-arcade font-bold text-white text-base tracking-wider uppercase cursor-pointer">
+          Next Level
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Controls Bar (Outside Canvas) -->
+    <footer class="w-full flex items-center justify-between gap-2 pt-0.5">
+      <button id="btn-swap" class="btn-secondary flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-100 flex items-center justify-center gap-1.5 cursor-pointer" title="Swap Current & Next Bubble (Space / Right-Click)">
+        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <use href="assets/images/icons.svg#swap"></use>
+        </svg>
+        <span>Swap Bubble</span>
+      </button>
+
+      <button id="btn-sound" class="btn-secondary py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-100 flex items-center justify-center gap-1.5 cursor-pointer" title="Toggle Sound Effects">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden sm:inline">Sound</span>
+      </button>
+
+      <button id="btn-restart" class="btn-secondary py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-300 hover:text-rose-200 flex items-center justify-center gap-1.5 cursor-pointer" title="Restart Game">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <use href="assets/images/icons.svg#restart"></use>
+        </svg>
+        <span>Restart</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
